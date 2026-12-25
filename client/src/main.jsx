@@ -9,7 +9,7 @@ import store from './Redux/store.js'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter basename="/AI_interview_Generator">
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
     <Provider store={store}>
        <App />
     </Provider>

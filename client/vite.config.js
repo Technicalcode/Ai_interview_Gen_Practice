@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/AI_interview_Generator/',
+  base: process.env.VERCEL ? '/' : '/AI_interview_Generator/',
   plugins: [react(),
     tailwindcss()],
 })
