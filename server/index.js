@@ -43,6 +43,23 @@ app.use(cookieParser())
 app.use(express.json({ limit: "1mb" }))
 app.use(rateLimiter({ windowMs: 60 * 1000, limit: 180 }))
 
+app.use(async (req, res, next) => {
+    if (req.path === "/" || req.path === "/api/health") {
+        return next();
+    }
+
+    try {
+        await connectDB();
+        return next();
+    } catch (error) {
+        return res.status(500).json({ message: `Database connection failed: ${error.message}` });
+    }
+});
+
+app.get("/", (req, res) => {
+    res.status(200).json({ status: "ok", message: "AI Interview API is running" });
+});
+
 app.use("/api/auth", authRouter)
 app.use("/api/user", userRouter)
 app.use("/api/interview", interviewRouter)
@@ -62,13 +79,15 @@ app.use((error, req, res, next) => {
 
 const PORT = process.env.PORT || process.env.port || 3000;
 
+if (!process.env.VERCEL) {
+    app.listen(PORT, async () => {
+        console.log(`Server running on port ${PORT}`);
+        try {
+            await connectDB();
+        } catch (error) {
+            console.error(`MongoDB connection failed: ${error.message}`);
+        }
+    });
+}
 
-
-app.listen(PORT, async () => {
-    console.log(`Server running on port ${PORT}`);
-    try {
-        await connectDB();
-    } catch (error) {
-        console.error(`MongoDB connection failed: ${error.message}`);
-    }
-});
+module.exports = app;

@@ -5,6 +5,6 @@ const { getCurrentUser } = require("../controllers/user.controller")
 
 const userRouter = express.Router();
 
-userRouter.get("/current-user", isAuth, getCurrentUser)
+userRouter.get("/current-user", getCurrentUser)
 
 module.exports = userRouter;
