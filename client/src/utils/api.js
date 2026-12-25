@@ -16,7 +16,11 @@ export const readApiError = (error, fallback = "Something went wrong. Please try
   }
 
   if (!error.response) {
-    return "Cannot connect to the backend server. Please check the deployed server URL and CORS settings.";
+    if (error.isAxiosError) {
+      return "Cannot connect to the backend server. Please check the deployed server URL and CORS settings.";
+    }
+
+    return error.message || fallback;
   }
 
   return error.response?.data?.message || error.message || fallback;
